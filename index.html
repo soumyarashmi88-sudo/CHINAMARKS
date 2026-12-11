@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b70">
+<meta name="description" content="CHINAMAARKS school assessment and marks management">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CHINAMAARKS V2</title>
+<style>
+:root{--navy:#123b70;--blue:#1769aa;--bg:#f3f6fb;--line:#dce4ef;--ink:#17243a;--green:#167447;--red:#a83232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,Arial,sans-serif}
+header{background:linear-gradient(120deg,#123b70,#1976b9);color:white;padding:20px 16px}
+header h1{margin:0;font-size:26px;letter-spacing:1px}header p{margin:4px 0 0;opacity:.9}
+main{max-width:1100px;margin:18px auto;padding:0 14px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 3px 12px #18395b0a}
+h2{font-size:18px;margin:0 0 12px}.muted{color:#66758a;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 5px}input,select,textarea,button{font:inherit}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd6e4;border-radius:9px;background:white;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e8eff8;color:var(--navy)}button.danger{background:var(--red)}button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;margin-top:12px;min-width:570px}th,td{padding:8px 7px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{background:#edf3fa;position:sticky;top:0}
+td input{min-width:68px;padding:8px}.table-wrap{overflow:auto;max-height:55vh}.status{padding:10px 12px;border-radius:9px;background:#fff6df;color:#755300;font-size:13px;margin-top:10px}
+.good{background:#e8f6ee;color:#155b36}.bad{background:#fff0f0;color:#922b2b}.pill{display:inline-block;background:#e8eff8;color:#123b70;padding:4px 9px;border-radius:20px;font-size:12px}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.stat{background:#f3f6fb;border-radius:10px;padding:10px}.stat b{display:block;font-size:20px}
+footer{text-align:center;color:#78869a;font-size:12px;padding:18px}
+@media(max-width:540px){header h1{font-size:22px}.card{padding:13px}table{font-size:12px}th,td{padding:7px 5px}}
+@media print{header,.no-print,#setup,#login,.actions,footer{display:none!important}body{background:white}.card{box-shadow:none;border:0;padding:0}main{max-width:none;margin:0;padding:0}.table-wrap{max-height:none;overflow:visible}table{min-width:0}th,td{font-size:10px;padding:5px}}
+</style>
+</head>
+<body>
+<header><h1>CHINAMAARKS V2</h1><p>ODISHA SCHOOL MARKS MANAGEMENT · GOVT UPS CHINAMALIPOSI</p></header>
+<main>
+<section class="card" id="setup">
+<h2>Connect online database</h2>
+<p class="muted">Enter the Firebase Web App configuration once on this device. Firebase Authentication (Email/Password) and Cloud Firestore must be enabled.</p>
+<div class="grid">
+<div><label>API Key</label><input id="apiKey" placeholder="Firebase API key"></div>
+<div><label>Auth Domain</label><input id="authDomain" placeholder="project.firebaseapp.com"></div>
+<div><label>Project ID</label><input id="projectId" placeholder="your-project-id"></div>
+<div><label>App ID</label><input id="appId" placeholder="Firebase App ID"></div>
+</div>
+<div class="actions"><button id="connect">Save configuration & connect</button></div>
+<p class="muted">Create teacher accounts in Firebase Authentication. Do not share administrator credentials.</p>
+</section>
+
+<section class="card hidden" id="login">
+<h2>Teacher login</h2><div class="grid">
+<div><label>Email</label><input id="email" type="email" autocomplete="username"></div>
+<div><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+</div><div class="actions"><button id="signin">Sign in</button></div><p id="loginMsg" class="muted"></p>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
+<div><h2>GOVT UPS CHINAMALIPOSI</h2><div class="muted">UDISE: 21061105501 · Patna Block, Keonjhar, Odisha</div></div>
+<div><span class="pill" id="teacherTag">Teacher</span> <button class="secondary no-print" id="logout">Sign out</button></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Assessment & class selection</h2>
+<div class="grid">
+<div><label>Academic year</label><select id="session"></select></div>
+<div><label>Class</label><select id="class">
+<option>Shishu Vatika</option><option>Class I</option><option>Class II</option><option>Class III</option><option>Class IV</option><option>Class V</option><option>Class VI</option><option>Class VII</option><option>Class VIII</option>
+</select></div>
+<div><label>Assessment</label><select id="assessment"><option>FA1</option><option>SA1</option><option>FA2</option><option>SA2</option></select></div>
+<div><label>Subject / learning area</label><select id="subject"></select></div>
+<div><label>Maximum marks</label><input id="maxMarks" type="number" min="1" value="25"></div>
+</div>
+<p class="muted">Each academic year, class, assessment and subject is saved as a separate record.</p>
+</div>
+
+<div class="card">
+<h2>Student marks entry</h2>
+<div class="grid">
+<div><label>Student name</label><input id="studentName" placeholder="Student full name"></div>
+<div><label>Roll number</label><input id="roll" placeholder="Roll number"></div>
+</div>
+<div class="actions no-print">
+<button class="secondary" id="addStudent">Add student</button>
+<button id="saveMarks">Save marks online</button>
+<button class="secondary" id="loadMarks">Load saved marks</button>
+<button class="secondary" id="printReport">Print report</button>
+<button class="secondary" id="exportCsv">Download CSV</button>
+</div>
+<div class="card no-print" style="background:#f8fafd;margin-top:14px">
+<h2 style="font-size:16px">Bulk add students</h2>
+<p class="muted">Paste from Excel/Google Sheets. Use two columns: Roll Number, Student Name. One student per line.</p>
+<textarea id="bulkText" placeholder="1&#9;Student Name&#10;2&#9;Another Student"></textarea>
+<div class="actions"><button class="secondary" id="bulkAdd">Add pasted students</button></div>
+</div>
+<div class="summary">
+<div class="stat"><span class="muted">Students</span><b id="count">0</b></div>
+<div class="stat"><span class="muted">Marks entered</span><b id="entered">0</b></div>
+<div class="stat"><span class="muted">Class average</span><b id="average">—</b></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Roll</th><th>Student name</th><th>Marks</th><th>Percentage</th><th class="no-print">Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="dataMsg" class="status" aria-live="polite">Connect Firebase and sign in to begin.</p>
+</div>
+</section>
+</main>
+<footer>CHINAMAARKS V2 · Prototype · Confirm current SCERT Odisha assessment and grading instructions before official use.</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+'use strict';
+let auth=null, db=null, user=null, students=[];
+const $=id=>document.getElementById(id);
+const subjects={
+ 'Shishu Vatika':['Language Development','Pre-number Concepts','Environmental Awareness','Creative Activities','Physical Development'],
+ 'Class I':['Odia','English','Mathematics','EVS','Health and Wellness'],
+ 'Class II':['Odia','English','Mathematics','EVS','Health and Wellness'],
+ 'Class III':['Odia','English','Mathematics','EVS','Health and Wellness'],
+ 'Class IV':['Odia','English','Mathematics','EVS','Health and Wellness'],
+ 'Class V':['Odia','English','Mathematics','EVS','Health and Wellness'],
+ 'Class VI':['Odia','English','Mathematics','Science','Social Science','Hindi','Sanskrit','Health and Wellness','Vocational Education'],
+ 'Class VII':['Odia','English','Mathematics','Science','Social Science','Hindi','Sanskrit','Health and Wellness','Vocational Education'],
+ 'Class VIII':['Odia','English','Mathematics','Science','Social Science','Hindi','Sanskrit','Health and Wellness','Vocational Education']
+};
+function say(t,kind=''){ $('dataMsg').textContent=t; $('dataMsg').className='status '+kind; }
+function key(){return ['apiKey','authDomain','projectId','appId'].map(x=>$(x).value.trim());}
+function showState(){
+ $('setup').classList.toggle('hidden',!!auth);
+ $('login').classList.toggle('hidden',!auth||!!user);
+ $('app').classList.toggle('hidden',!user);
+ if(user)$('teacherTag').textContent=user.email||'Teacher';
+}
+function connect(cfg){
+ if(!firebase.apps.length)firebase.initializeApp(cfg);
+ auth=firebase.auth();db=firebase.firestore();
+ auth.onAuthStateChanged(u=>{user=u;showState();});
+ showState();
+}
+$('connect').onclick=()=>{
+ const [apiKey,authDomain,projectId,appId]=key();
+ if(!apiKey||!authDomain||!projectId||!appId){alert('Please fill all four Firebase fields.');return;}
+ try{const cfg={apiKey,authDomain,projectId,appId};localStorage.setItem('cm_firebase_v2',JSON.stringify(cfg));connect(cfg);}
+ catch(e){alert('Connection error: '+e.message);}
+};
+try{
+ const saved=localStorage.getItem('cm_firebase_v2');
+ if(saved){const c=JSON.parse(saved);$('apiKey').value=c.apiKey;$('authDomain').value=c.authDomain;$('projectId').value=c.projectId;$('appId').value=c.appId;connect(c);}
+}catch(e){console.warn(e);}
+$('signin').onclick=async()=>{
+ try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);$('loginMsg').textContent='Signed in successfully.';}
+ catch(e){$('loginMsg').textContent=e.message;}
+};
+$('logout').onclick=()=>auth.signOut();
+for(let y=2026;y<=2035;y++)$('session').add(new Option(`${y}-${String(y+1).slice(-2)}`,`${y}-${String(y+1).slice(-2)}`));
+function updateSubjects(){
+ const s=$('subject');s.innerHTML='';
+ (subjects[$('class').value]||[]).forEach(x=>s.add(new Option(x,x)));
+}
+$('class').onchange=()=>{
+  if(students.length && !confirm('Changing class will clear the current student list from this screen. Save or export your marks first. Continue?')){
+    // Restore the previous selection when the user cancels.
+    $('class').value = window.previousClass || 'Shishu Vatika';
+    return;
+  }
+  window.previousClass = $('class').value;
+  updateSubjects();students=[];render();
+};
+updateSubjects();
+window.previousClass = $('class').value;
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const body=$('rows');body.innerHTML='';
+ let total=0,entered=0;
+ const max=Number($('maxMarks').value)||0;
+ students.forEach((s,i)=>{
+  const valid=s.marks!==null&&s.marks!==''&&Number.isFinite(Number(s.marks))&&Number(s.marks)>=0&&Number(s.marks)<=max;
+  const pct=valid&&max>0?(Number(s.marks)/max*100):null;
+  if(valid){total+=Number(s.marks);entered++;}
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${escapeHtml(s.roll)}</td><td>${escapeHtml(s.name)}</td><td><input aria-label="Marks for ${escapeHtml(s.name)}" type="number" min="0" max="${max||100}" step="0.5" value="${valid?escapeHtml(s.marks):''}" data-i="${i}" class="mark"></td><td>${pct===null?'—':pct.toFixed(2)+'%'}</td><td class="no-print"><button class="danger" data-del="${i}">Remove</button></td>`;
+  body.appendChild(tr);
+ });
+ body.querySelectorAll('.mark').forEach(x=>x.oninput=()=>{
+  const i=Number(x.dataset.i);students[i].marks=x.value===''?null:Number(x.value);renderSummaryOnly();
+  const pct=students[i].marks===null||!max?'—':(students[i].marks/max*100).toFixed(2)+'%';
+  x.closest('tr').children[3].textContent=pct;
+ });
+ body.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{students.splice(Number(x.dataset.del),1);render();});
+ renderSummaryOnly();
+}
+function renderSummaryOnly(){
+ const max=Number($('maxMarks').value)||0;
+ const valid=students.filter(s=>s.marks!==null&&s.marks!==''&&Number.isFinite(Number(s.marks)));
+ $('count').textContent=students.length;$('entered').textContent=valid.length;
+ $('average').textContent=valid.length&&max?(valid.reduce((a,s)=>a+Number(s.marks),0)/valid.length/max*100).toFixed(2)+'%':'—';
+}
+$('maxMarks').oninput=render;
+function addOne(name,roll){
+ name=String(name||'').trim();roll=String(roll||'').trim();
+ if(!name||!roll)return false;
+ if(students.some(s=>String(s.roll)===roll))return false;
+ students.push({name,roll,marks:null});return true;
+}
+$('addStudent').onclick=()=>{
+ const ok=addOne($('studentName').value,$('roll').value);
+ if(!ok){alert('Enter a student name and unique roll number.');return;}
+ $('studentName').value='';$('roll').value='';render();
+};
+$('bulkAdd').onclick=()=>{
+ const lines=$('bulkText').value.split(/\r?\n/).filter(x=>x.trim());let added=0,skipped=0;
+ lines.forEach(line=>{
+  const parts=line.split(/\t|,/);
+  if(parts.length<2){skipped++;return;}
+  if(addOne(parts[1],parts[0]))added++;else skipped++;
+ });
+ render();say(`${added} student(s) added. ${skipped} line(s) skipped (check format or duplicate roll numbers).`,added?'good':'');
+};
+function docId(){return [$('session').value,$('class').value,$('assessment').value,$('subject').value].join('_').replace(/[^A-Za-z0-9_-]/g,'_');}
+function selection(){return {session:$('session').value,className:$('class').value,assessment:$('assessment').value,subject:$('subject').value};}
+$('saveMarks').onclick=async()=>{
+ if(!user||!db){say('Please sign in first.','bad');return;}
+ if(!students.length){say('Add students first.','bad');return;}
+ const max=Number($('maxMarks').value);
+ if(!Number.isFinite(max)||max<1){say('Enter valid maximum marks.','bad');return;}
+ if(students.some(s=>s.marks===null||s.marks===''||!Number.isFinite(Number(s.marks))||Number(s.marks)<0||Number(s.marks)>max)){say('Enter valid marks for every student. Marks must be between 0 and maximum marks.','bad');return;}
+ try{
+  await db.collection('schools').doc('21061105501').collection('assessments').doc(docId()).set({
+   school:'GOVT UPS CHINAMALIPOSI',udise:'21061105501',...selection(),maxMarks:max,
+   students:students.map(s=>({name:s.name,roll:String(s.roll),marks:Number(s.marks)})),
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid
+  });
+  say('Saved successfully to the online database.','good');
+ }catch(e){say('Save failed: '+e.message,'bad');}
+};
+$('loadMarks').onclick=async()=>{
+ if(!user||!db){say('Please sign in first.','bad');return;}
+ try{
+  const d=await db.collection('schools').doc('21061105501').collection('assessments').doc(docId()).get();
+  if(!d.exists){students=[];render();say('No saved marks found for this selection.');return;}
+  const v=d.data();students=Array.isArray(v.students)?v.students.map(s=>({name:s.name,roll:String(s.roll),marks:s.marks??null})):[];
+  $('maxMarks').value=v.maxMarks||25;render();say('Saved marks loaded.','good');
+ }catch(e){say('Load failed: '+e.message,'bad');}
+};
+$('printReport').onclick=()=>{
+ const title=`${$('class').value} | ${$('assessment').value} | ${$('subject').value} | ${$('session').value}`;
+ document.title='CHINAMAARKS - '+title;window.print();
+};
+$('exportCsv').onclick=()=>{
+ const max=Number($('maxMarks').value)||0;
+ const rows=[['School','GOVT UPS CHINAMALIPOSI'],['UDISE','21061105501'],['Academic Year',$('session').value],['Class',$('class').value],['Assessment',$('assessment').value],['Subject',$('subject').value],['Maximum Marks',max],[],['Roll Number','Student Name','Marks','Percentage']];
+ students.forEach(s=>rows.push([s.roll,s.name,s.marks??'',s.marks===null||!max?'':(Number(s.marks)/max*100).toFixed(2)+'%']));
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`CHINAMAARKS_${docId()}.csv`;a.click();URL.revokeObjectURL(a.href);
+};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.warn));
+</script>
+</body></html>
